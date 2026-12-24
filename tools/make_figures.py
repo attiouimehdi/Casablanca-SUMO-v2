@@ -10,8 +10,8 @@ v2.2 changes (2026-10-25)
   * Saturday and Sunday are plotted separately on purpose: the generator
     reduces demand on Saturdays only, so Sunday traffic looks like a weekday
     even though is_weekend = 1 (documented limitation, see Usage Notes).
-  * Heatmap marks both the Ramadan 1444 flag and the March-April span over
-    which the ramadan_iftar regime is scheduled.
+  * Heatmap marks the Ramadan 1444 flag; the figure caption gives the
+    March-April span over which the ramadan_iftar regime is scheduled.
 
 Generates four figures:
   fig1_network.png       OSM network by road hierarchy + signalised junctions [600 dpi]
@@ -165,8 +165,8 @@ def fig1_network(net_path: Path, out: Path) -> None:
         ax.scatter(tls[:, 0], tls[:, 1], s=3.0, c="black", marker="o", alpha=0.55, linewidths=0, zorder=5)
     handles = [Patch(color=c, label=n.capitalize()) for n, c, _ in HIERARCHY]
     handles.append(plt.Line2D([], [], marker="o", color="black", linestyle="", markersize=3,
-                              label=f"Signalised junction (n={len(tls)})"))
-    ax.legend(handles=handles, loc="upper right", frameon=False, borderaxespad=0.2, handlelength=1.4)
+                              label=f"Signalized junction (n={len(tls)})"))
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=3, frameon=False, handlelength=1.4)
     ax.autoscale_view(); ax.set_aspect("equal"); ax.set_xticks([]); ax.set_yticks([])
     for side in ("left", "bottom"):
         ax.spines[side].set_visible(False)
@@ -197,9 +197,6 @@ def fig2_heatmap(df: pd.DataFrame, out: Path) -> None:
         for v in (r.min(), r.max()):
             ax.axhline(v, color="white", lw=0.8, ls="--", alpha=0.9)
         ax.text(24.3, (r.min() + r.max()) / 2, "is_ramadan", rotation=90, va="center", ha="left", fontsize=7.5)
-    ma = df.loc[df["ts"].dt.month.isin([3, 4]), "doy"]
-    ax.text(-0.6, (ma.min() + ma.max()) / 2, "iftar regime\n(Mar-Apr)", rotation=90, va="center",
-            ha="right", fontsize=6.5, color="0.35")
     cb = fig.colorbar(im, ax=ax, pad=0.075, fraction=0.036)
     cb.set_label("Congestion index"); cb.ax.tick_params(labelsize=7.5)
     fig.savefig(out); plt.close(fig)
